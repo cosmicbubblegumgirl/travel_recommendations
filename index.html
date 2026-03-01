@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spellbound Sojourns | Travel Recommendation</title>
+  <style>
+    :root{
+      --bg1:#0e1026;
+      --bg2:#1a1b46;
+      --bg3:#2b1456;
+      --glass:rgba(255,255,255,0.09);
+      --glass-2:rgba(255,255,255,0.13);
+      --line:rgba(255,255,255,0.12);
+      --text:#f8f6ff;
+      --muted:#ddd6ff;
+      --gold:#ffd978;
+      --pink:#ff9edb;
+      --mint:#9ff7f3;
+      --shadow:0 18px 45px rgba(0,0,0,0.3);
+      --radius:24px;
+    }
+
+    *{
+      box-sizing:border-box;
+      margin:0;
+      padding:0;
+      font-family:Arial, Helvetica, sans-serif;
+      scroll-behavior:smooth;
+    }
+
+    body{
+      min-height:100vh;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255,158,219,0.16), transparent 23%),
+        radial-gradient(circle at 85% 18%, rgba(159,247,243,0.14), transparent 22%),
+        radial-gradient(circle at 50% 90%, rgba(255,217,120,0.11), transparent 25%),
+        linear-gradient(135deg, var(--bg1), var(--bg2) 50%, var(--bg3));
+      overflow-x:hidden;
+    }
+
+    .stars{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:0;
+      opacity:0.2;
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,0.7) 1px, transparent 1px),
+        radial-gradient(circle, rgba(255,255,255,0.35) 1px, transparent 1px);
+      background-size:120px 120px, 170px 170px;
+      background-position:0 0, 50px 70px;
+    }
+
+    .shell{
+      position:relative;
+      z-index:1;
+      width:min(1220px, calc(100% - 28px));
+      margin:0 auto;
+    }
+
+    .navbar{
+      position:sticky;
+      top:12px;
+      z-index:20;
+      margin-top:12px;
+      padding:14px 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      flex-wrap:wrap;
+      border:1px solid var(--line);
+      background:rgba(10,12,28,0.72);
+      backdrop-filter:blur(14px);
+      border-radius:22px;
+      box-shadow:var(--shadow);
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+
+    .logo-orb{
+      width:52px;
+      height:52px;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      font-size:1.45rem;
+      color:#2f1841;
+      background:linear-gradient(135deg, var(--gold), var(--pink));
+      box-shadow:
+        0 0 20px rgba(255,217,120,0.3),
+        0 0 38px rgba(255,158,219,0.18);
+      position:relative;
+    }
+
+    .logo-orb::after{
+      content:"";
+      position:absolute;
+      inset:-6px;
+      border-radius:50%;
+      border:1px solid rgba(255,255,255,0.18);
+      animation:pulseRing 3s infinite;
+    }
+
+    @keyframes pulseRing{
+      0%{transform:scale(.92); opacity:.7;}
+      70%{transform:scale(1.18); opacity:0;}
+      100%{transform:scale(1.18); opacity:0;}
+    }
+
+    .brand-text h1{
+      font-size:1.08rem;
+      line-height:1.05;
+    }
+
+    .brand-text p{
+      font-size:.78rem;
+      color:var(--muted);
+      margin-top:4px;
+    }
+
+    .nav-links,
+    .search-wrap{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .nav-links a{
+      text-decoration:none;
+      color:var(--text);
+      font-weight:bold;
+      padding:10px 14px;
+      border-radius:999px;
+      cursor:pointer;
+      transition:.2s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active{
+      background:rgba(255,255,255,0.12);
+      color:var(--mint);
+    }
+
+    .search-wrap.hidden{
+      display:none;
+    }
+
+    .search-wrap input,
+    .route-controls select{
+      width:290px;
+      max-width:100%;
+      padding:12px 14px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,0.08);
+      color:var(--text);
+      outline:none;
+    }
+
+    .route-controls select{
+      width:100%;
+      border-radius:16px;
+    }
+
+    .search-wrap input::placeholder{
+      color:#d7d1ff;
+    }
+
+    .btn{
+      border:none;
+      border-radius:999px;
+      padding:12px 16px;
+      font-weight:bold;
+      cursor:pointer;
+      transition:transform .2s ease, opacity .2s ease;
+    }
+
+    .btn:hover{
+      transform:translateY(-2px);
+      opacity:.97;
+    }
+
+    .btn-search{
+      background:linear-gradient(135deg, var(--pink), #ff74bf);
+      color:#351236;
+    }
+
+    .btn-clear{
+      background:linear-gradient(135deg, var(--mint), #7fe0ff);
+      color:#13283d;
+    }
+
+    .btn-gold{
+      background:linear-gradient(135deg, var(--gold), #ffb95f);
+      color:#362707;
+    }
+
+    .btn-ghost{
+      background:rgba(255,255,255,0.1);
+      color:var(--text);
+      border:1px solid var(--line);
+    }
+
+    .page{
+      display:none;
+      padding:28px 0 22px;
+      animation:fadeUp .35s ease;
+    }
+
+    .page.active{
+      display:block;
+    }
+
+    @keyframes fadeUp{
+      from{opacity:0; transform:translateY(8px);}
+      to{opacity:1; transform:translateY(0);}
+    }
+
+    .hero{
+      display:grid;
+      grid-template-columns:1.15fr .85fr;
+      gap:24px;
+      align-items:center;
+      min-height:58vh;
+    }
+
+    .hero-copy,
+    .hero-panel,
+    .content-card,
+    .route-panel{
+      background:var(--glass);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+    }
+
+    .hero-copy,
+    .hero-panel,
+    .content-card,
+    .route-panel{
+      padding:28px;
+    }
+
+    .eyebrow{
+      display:inline-block;
+      padding:8px 12px;
+      border-radius:999px;
+      background:rgba(255,255,255,0.1);
+      border:1px solid var(--line);
+      color:#fff0ba;
+      font-size:.85rem;
+      margin-bottom:14px;
+    }
+
+    .hero-copy h2{
+      font-size:clamp(2.2rem, 5vw, 4.5rem);
+      line-height:1.02;
+      margin-bottom:14px;
+      max-width:760px;
+    }
+
+    .hero-copy h2 span{
+      color:var(--gold);
+    }
+
+    .hero-copy p,
+    .hero-panel p,
+    .content-card p{
+      color:var(--muted);
+      line-height:1.75;
+    }
+
+    .hero-copy p{
+      margin-bottom:18px;
+      max-width:720px;
+    }
+
+    .hero-actions,
+    .social-row,
+    .route-button-row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .social-row{
+      margin-top:16px;
+    }
+
+    .social-pill{
+      padding:10px 14px;
+      border-radius:999px;
+      background:rgba(255,255,255,0.08);
+      border:1px solid var(--line);
+      font-size:.92rem;
+      color:var(--text);
+    }
+
+    .game-pill{
+      cursor:pointer;
+      transition:transform .2s ease, box-shadow .2s ease;
+    }
+
+    .game-pill:hover{
+      transform:translateY(-3px);
+      box-shadow:0 10px 20px rgba(0,0,0,0.18);
+    }
+
+    .logo-crest{
+      min-height:220px;
+      border-radius:22px;
+      margin-bottom:16px;
+      display:grid;
+      place-items:center;
+      position:relative;
+      overflow:hidden;
+      background:
+        radial-gradient(circle at 50% 22%, rgba(255,217,120,0.28), transparent 18%),
+        radial-gradient(circle at 30% 70%, rgba(159,247,243,0.12), transparent 20%),
+        linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+      border:1px solid var(--line);
+    }
+
+    .halo{
+      position:absolute;
+      width:220px;
+      height:220px;
+      border-radius:50%;
+      border:1px solid rgba(255,255,255,0.16);
+      animation:slowSpin 16s linear infinite;
+    }
+
+    .halo.two{
+      width:160px;
+      height:160px;
+      animation-direction:reverse;
+      animation-duration:12s;
+    }
+
+    @keyframes slowSpin{
+      from{transform:rotate(0deg);}
+      to{transform:rotate(360deg);}
+    }
+
+    .crest-core{
+      width:122px;
+      height:122px;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      font-size:3rem;
+      color:#29143f;
+      background:linear-gradient(135deg, var(--gold), var(--pink));
+      position:relative;
+      z-index:2;
+    }
+
+    .floating-star{
+      position:absolute;
+      color:rgba(255,255,255,0.85);
+      font-size:1.1rem;
+      animation:floatStar 4s ease-in-out infinite;
+    }
+
+    .floating-star.s1{ top:48px; left:68px; }
+    .floating-star.s2{ top:78px; right:74px; animation-delay:1s; }
+    .floating-star.s3{ bottom:62px; left:110px; animation-delay:2s; }
+    .floating-star.s4{ bottom:46px; right:105px; animation-delay:1.5s; }
+
+    @keyframes floatStar{
+      0%,100%{transform:translateY(0px) rotate(0deg);}
+      50%{transform:translateY(-8px) rotate(8deg);}
+    }
+
+    .mini-grid,
+    .team-grid,
+    .results-grid,
+    .contact-grid,
+    .route-grid{
+      display:grid;
+      gap:18px;
+    }
+
+    .mini-grid{
+      grid-template-columns:repeat(2, minmax(0,1fr));
+      margin-top:16px;
+    }
+
+    .mini-card,
+    .team-card,
+    .result-card,
+    .contact-box,
+    .contact-form,
+    .route-box{
+      background:rgba(255,255,255,0.08);
+      border:1px solid var(--line);
+      border-radius:20px;
+      box-shadow:var(--shadow);
+    }
+
+    .mini-card,
+    .team-card,
+    .contact-box,
+    .contact-form,
+    .route-box{
+      padding:20px;
+    }
+
+    .mini-card h4,
+    .contact-box h3{
+      color:#fff0ba;
+      margin-bottom:8px;
+    }
+
+    .content-card h2,
+    .route-panel h2{
+      font-size:clamp(2rem, 4vw, 3rem);
+      margin-bottom:12px;
+    }
+
+    .team-grid{
+      grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+      margin-top:22px;
+    }
+
+    .team-card{
+      position:relative;
+      overflow:hidden;
+    }
+
+    .team-card::before{
+      content:"";
+      position:absolute;
+      inset:0 0 auto 0;
+      height:4px;
+      background:linear-gradient(90deg, var(--gold), var(--pink), var(--mint));
+    }
+
+    .team-badge{
+      display:inline-block;
+      margin-bottom:10px;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:.78rem;
+      font-weight:bold;
+      background:rgba(255,255,255,0.1);
+      color:#fff0ba;
+    }
+
+    .role{
+      color:var(--mint);
+      font-weight:bold;
+      display:block;
+      margin:8px 0 10px;
+    }
+
+    .result-heading{
+      margin:22px 0 14px;
+      color:var(--mint);
+      font-size:1.35rem;
+      min-height:1.4em;
+    }
+
+    .results-grid{
+      grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    .result-card{
+      overflow:hidden;
+      transition:transform .25s ease;
+    }
+
+    .result-card:hover{
+      transform:translateY(-5px);
+    }
+
+    .result-card img{
+      width:100%;
+      height:210px;
+      object-fit:cover;
+      display:block;
+      background:#181a3d;
+    }
+
+    .result-body{
+      padding:18px;
+    }
+
+    .result-body h3{
+      margin-bottom:10px;
+      font-size:1.12rem;
+    }
+
+    .tag-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-bottom:12px;
+    }
+
+    .tag{
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:.78rem;
+      font-weight:bold;
+      border:1px solid rgba(255,255,255,0.12);
+      background:linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.06));
+      color:#fff7d2;
+    }
+
+    .tag.gold{ color:#ffe8a4; }
+    .tag.mint{ color:#cffffc; }
+    .tag.pink{ color:#ffd6ef; }
+
+    .meta-note{
+      margin-top:10px;
+      color:#fff0ba;
+      font-size:.9rem;
+    }
+
+    .time-pill{
+      margin-top:12px;
+      display:inline-block;
+      padding:8px 10px;
+      border-radius:12px;
+      background:rgba(255,217,120,0.1);
+      border:1px solid rgba(255,217,120,0.14);
+      color:#ffe8a4;
+      font-size:.88rem;
+      font-weight:bold;
+    }
+
+    .card-actions{
+      margin-top:14px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .small-btn{
+      border:none;
+      border-radius:999px;
+      padding:10px 12px;
+      font-weight:bold;
+      cursor:pointer;
+    }
+
+    .small-btn.route{
+      background:linear-gradient(135deg, var(--gold), #ffb95f);
+      color:#362707;
+    }
+
+    .small-btn.info{
+      background:rgba(255,255,255,0.08);
+      border:1px solid var(--line);
+      color:var(--text);
+    }
+
+    .empty-state{
+      display:none;
+      padding:18px;
+      border-radius:18px;
+      background:rgba(255,255,255,0.07);
+      border:1px dashed rgba(255,255,255,0.16);
+      color:var(--muted);
+      margin-top:12px;
+      line-height:1.7;
+    }
+
+    .route-panel{
+      margin-top:26px;
+    }
+
+    .route-intro{
+      margin-bottom:16px;
+    }
+
+    .route-grid{
+      grid-template-columns:1.2fr .8fr;
+      align-items:start;
+    }
+
+    .route-box h3{
+      margin-bottom:10px;
+      color:var(--mint);
+    }
+
+    .route-controls{
+      display:grid;
+      gap:12px;
+      margin-bottom:14px;
+    }
+
+    .route-button-row .btn{
+      padding:10px 14px;
+    }
+
+    .map-frame{
+      width:100%;
+      min-height:420px;
+      border-radius:20px;
+      overflow:hidden;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,0.04);
+    }
+
+    #routeMap{
+      width:100%;
+      height:420px;
+      display:block;
+    }
+
+    .route-list{
+      display:grid;
+      gap:10px;
+      margin-top:10px;
+    }
+
+    .route-stop{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      background:rgba(255,255,255,0.07);
+      border:1px solid rgba(255,255,255,0.08);
+    }
+
+    .route-stop span{
+      color:var(--muted);
+      font-size:.95rem;
+    }
+
+    .route-badge{
+      min-width:28px;
+      height:28px;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      background:linear-gradient(135deg, var(--gold), var(--pink));
+      color:#2f1841;
+      font-weight:bold;
+      font-size:.85rem;
+    }
+
+    .route-empty{
+      color:var(--muted);
+      padding:14px;
+      border-radius:16px;
+      background:rgba(255,255,255,0.05);
+      border:1px dashed rgba(255,255,255,0.12);
+    }
+
+    .pin-hint{
+      margin-top:12px;
+      color:#fff0ba;
+      font-size:.9rem;
+    }
+
+    .contact-grid{
+      grid-template-columns:.9fr 1.1fr;
+      margin-top:18px;
+    }
+
+    .contact-form label{
+      display:block;
+      margin-top:8px;
+      margin-bottom:8px;
+      font-weight:bold;
+    }
+
+    .contact-form input,
+    .contact-form textarea{
+      width:100%;
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,0.08);
+      color:var(--text);
+      outline:none;
+      margin-bottom:12px;
+    }
+
+    .contact-form textarea{
+      min-height:140px;
+      resize:vertical;
+    }
+
+    .game-modal{
+      position:fixed;
+      inset:0;
+      z-index:9999;
+      display:grid;
+      place-items:center;
+      background:rgba(6, 8, 20, 0.7);
+      backdrop-filter:blur(8px);
+      padding:16px;
+    }
+
+    .game-modal.hidden{
+      display:none;
+    }
+
+    .game-shell{
+      width:min(680px, 100%);
+      background:rgba(18, 18, 46, 0.95);
+      border:1px solid rgba(255,255,255,0.14);
+      border-radius:24px;
+      padding:22px;
+      box-shadow:0 20px 50px rgba(0,0,0,0.35);
+      position:relative;
+    }
+
+    .game-close{
+      position:absolute;
+      top:12px;
+      right:12px;
+      width:40px;
+      height:40px;
+      border:none;
+      border-radius:50%;
+      cursor:pointer;
+      font-size:1rem;
+      font-weight:bold;
+      background:linear-gradient(135deg, #ff9edb, #ffd978);
+      color:#2f1841;
+    }
+
+    .game-card h2{
+      margin-bottom:10px;
+      font-size:1.7rem;
+    }
+
+    .game-card p{
+      color:#ddd6ff;
+      line-height:1.7;
+      margin-bottom:14px;
+    }
+
+    .arcade-btn{
+      border:none;
+      border-radius:999px;
+      padding:10px 14px;
+      font-weight:bold;
+      cursor:pointer;
+      margin:6px 6px 0 0;
+      background:linear-gradient(135deg, #ffd978, #ffb95f);
+      color:#362707;
+    }
+
+    .arcade-btn.alt{
+      background:linear-gradient(135deg, #9ff7f3, #7fe0ff);
+      color:#10293e;
+    }
+
+    .arcade-btn.pink{
+      background:linear-gradient(135deg, #ff9edb, #ff74bf);
+      color:#351236;
+    }
+
+    .game-status{
+      margin-top:14px;
+      padding:12px 14px;
+      border-radius:16px;
+      background:rgba(255,255,255,0.08);
+      color:#f8f6ff;
+      border:1px solid rgba(255,255,255,0.12);
+    }
+
+    .tile-grid{
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0, 1fr));
+      gap:10px;
+      margin-top:14px;
+    }
+
+    .tile-btn{
+      min-height:72px;
+      border:none;
+      border-radius:18px;
+      cursor:pointer;
+      font-size:1.4rem;
+      font-weight:bold;
+      background:rgba(255,255,255,0.08);
+      color:#fff;
+      border:1px solid rgba(255,255,255,0.12);
+    }
+
+    .moon-choices{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:10px;
+    }
+
+    .star-counter{
+      font-size:2rem;
+      margin:14px 0 10px;
+      color:#ffd978;
+      font-weight:bold;
+    }
+
+    footer{
+      text-align:center;
+      padding:26px 0 40px;
+      color:var(--muted);
+    }
+
+    .creator{
+      color:var(--gold);
+      font-weight:bold;
+    }
+
+    @media (max-width:1024px){
+      .hero,
+      .route-grid,
+      .contact-grid{
+        grid-template-columns:1fr;
+      }
+
+      .search-wrap input{
+        width:100%;
+      }
+
+      .navbar{
+        justify-content:center;
+      }
+    }
+
+    @media (max-width:640px){
+      .shell{
+        width:min(100%, calc(100% - 18px));
+      }
+
+      .hero-copy,
+      .hero-panel,
+      .content-card,
+      .route-panel,
+      .navbar{
+        border-radius:18px;
+        padding:20px;
+      }
+
+      .mini-grid{
+        grid-template-columns:1fr;
+      }
+
+      .hero-copy h2{
+        font-size:2.1rem;
+      }
+
+      .search-wrap{
+        width:100%;
+      }
+
+      .search-wrap input{
+        width:100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+
+  <div class="shell">
+    <nav class="navbar">
+      <div class="brand">
+        <div class="logo-orb">🧭</div>
+        <div class="brand-text">
+          <h1>Spellbound Sojourns</h1>
+          <p>Fantasy-adventure travel guide</p>
+        </div>
+      </div>
+
+      <div class="nav-links">
+        <a id="nav-home" class="active" onclick="showSection('home')">Home</a>
+        <a id="nav-about" onclick="showSection('about')">About Us</a>
+        <a id="nav-contact" onclick="showSection('contact')">Contact Us</a>
+      </div>
+
+      <div id="searchWrap" class="search-wrap">
+        <input id="searchInput" type="text" placeholder="Search beach, temple, country, Japan, Kyoto..." />
+        <button class="btn btn-search" onclick="handleSearch()">Search</button>
+        <button class="btn btn-clear" onclick="clearResults()">Clear</button>
+      </div>
+    </nav>
+
+    <main>
+      <section id="home" class="page active">
+        <div class="hero">
+          <div class="hero-copy">
+            <span class="eyebrow">✨ 39 magical-feeling real places on Earth</span>
+            <h2>Find <span>storybook wonder</span> in real-world destinations</h2>
+            <p>
+              Welcome to <strong>Spellbound Sojourns</strong> — a whimsical travel recommendation site
+              that keeps the assignment structure intact while turning real places into a fantasy-adventure experience.
+              Search beaches, temples, countries, or city names to reveal beautiful recommendations.
+            </p>
+
+            <div class="hero-actions">
+              <button class="btn btn-gold" type="button" onclick="document.getElementById('searchInput').focus()">Open a Portal</button>
+              <button class="btn btn-ghost" type="button" onclick="showSection('contact')">Plan My Quest</button>
+            </div>
+
+            <div class="social-row">
+              <button class="social-pill game-pill" type="button" onclick="openGame('explorer')">🧭 Explorer’s Guild</button>
+              <button class="social-pill game-pill" type="button" onclick="openGame('dragon')">🐉 Dragongram</button>
+              <button class="social-pill game-pill" type="button" onclick="openGame('moon')">🌙 Moonbook</button>
+              <button class="social-pill game-pill" type="button" onclick="openGame('stars')">✨ StarScroll</button>
+            </div>
+          </div>
+
+          <div class="hero-panel">
+            <div class="logo-crest">
+              <div class="halo"></div>
+              <div class="halo two"></div>
+              <div class="floating-star s1">✦</div>
+              <div class="floating-star s2">✦</div>
+              <div class="floating-star s3">✦</div>
+              <div class="floating-star s4">✦</div>
+              <div class="crest-core">✨</div>
+            </div>
+
+            <h3 style="color: var(--mint); margin-bottom: 8px;">The Arcane Compass</h3>
+            <p>
+              This version includes the required navigation, search, and results features — plus mini games,
+              a route-building map, and real locations chosen because they feel almost magical in the real world.
+            </p>
+
+            <div class="mini-grid">
+              <div class="mini-card">
+                <h4>Best search terms</h4>
+                <p><strong>beach</strong>, <strong>temple</strong>, <strong>country</strong>, <strong>Japan</strong>, <strong>Toronto</strong>, <strong>Kyoto</strong></p>
+              </div>
+              <div class="mini-card">
+                <h4>Built for screenshots</h4>
+                <p>Use <strong>beach</strong>, <strong>temple</strong>, and <strong>country</strong> for your cleanest assignment screenshots.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3 id="resultsHeading" class="result-heading"></h3>
+        <div id="resultsContainer" class="results-grid"></div>
+        <div id="emptyState" class="empty-state"></div>
+
+        <section class="route-panel">
+          <h2>Magical Journey Route Map</h2>
+          <p class="route-intro">
+            Build your own route across the world. Pick from the featured destinations below, add stops, and watch your journey draw across the map.
+          </p>
+
+          <div class="route-grid">
+            <div class="route-box">
+              <h3>Route Builder</h3>
+              <div class="route-controls">
+                <select id="routeSelect"></select>
+                <div class="route-button-row">
+                  <button class="btn btn-gold" type="button" onclick="addStopFromSelect()">Add Stop</button>
+                  <button class="btn btn-clear" type="button" onclick="clearRoute()">Clear Route</button>
+                </div>
+              </div>
+
+              <div class="map-frame">
+                <svg id="routeMap" viewBox="0 0 1000 420" aria-label="Traveler route map"></svg>
+              </div>
+              <p class="pin-hint">Tip: each result card also has an “Add to Route” button.</p>
+            </div>
+
+            <div class="route-box">
+              <h3>Your Route</h3>
+              <div id="routeList" class="route-list"></div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section id="about" class="page">
+        <div class="content-card">
+          <h2>About Us</h2>
+          <p>
+            Spellbound Sojourns was designed to make travel discovery feel cinematic, magical, and memorable.
+            Instead of fictional worlds, we celebrate real places on Earth that feel enchanted because of their light,
+            history, architecture, coastlines, and atmosphere.
+          </p>
+
+          <div class="team-grid">
+            <div class="team-card">
+              <span class="team-badge">Founder</span>
+              <h3>Astra Vale</h3>
+              <span class="role">Keeper of Star Maps</span>
+              <p>Curates beautiful real-world destinations and turns them into whimsical, storybook-worthy recommendations.</p>
+            </div>
+
+            <div class="team-card">
+              <span class="team-badge">Guide</span>
+              <h3>Rowan Ember</h3>
+              <span class="role">Quest Architect</span>
+              <p>Designs route ideas, dreamy travel paths, and destination collections that feel adventurous and elegant.</p>
+            </div>
+
+            <div class="team-card">
+              <span class="team-badge">Lore</span>
+              <h3>Luna Thistle</h3>
+              <span class="role">Temple Historian</span>
+              <p>Highlights sacred spaces, cultural landmarks, and places whose beauty feels almost otherworldly.</p>
+            </div>
+
+            <div class="team-card">
+              <span class="team-badge">Support</span>
+              <h3>Milo Wren</h3>
+              <span class="role">Traveler Whisperer</span>
+              <p>Helps every traveler feel inspired, prepared, and excited to plan an unforgettable real-world journey.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" class="page">
+        <div class="content-card">
+          <h2>Contact Us</h2>
+          <p>
+            Have a question, a dream route, or a magical destination idea? Send us a message and our team will respond soon.
+          </p>
+
+          <div class="contact-grid">
+            <div class="contact-box">
+              <h3>Guild Hall</h3>
+              <p><strong>Email:</strong> hello@spellboundsojourns.com</p>
+              <p><strong>Hours:</strong> Monday - Friday, 9:00 AM - 6:00 PM</p>
+              <p><strong>Specialty:</strong> Beaches, temples, countries, and whimsical real-world travel inspiration ✨</p>
+            </div>
+
+            <form class="contact-form" onsubmit="submitContactForm(event)">
+              <label for="name">Name</label>
+              <input id="name" type="text" placeholder="Your name" required />
+
+              <label for="email">Email</label>
+              <input id="email" type="email" placeholder="you@example.com" required />
+
+              <label for="message">Message</label>
+              <textarea id="message" placeholder="Tell us where your adventure should begin..." required></textarea>
+
+              <button class="btn btn-search" type="submit">Submit</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Created by <span class="creator">Quantum Cupcake</span> ✨
+    </footer>
+  </div>
+
+  <div id="gameModal" class="game-modal hidden">
+    <div class="game-shell">
+      <button class="game-close" type="button" onclick="closeGame()">✕</button>
+      <div id="gameContent"></div>
+    </div>
+  </div>
+
+  <script src="travel_recommendation.js"></script>
+</body>
+</html>
